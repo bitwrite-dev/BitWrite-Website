@@ -8,16 +8,16 @@
 
 | Area | Recommended technology | Usage |
 |---|---|---|
-| Frontend | React + TypeScript | Public website UI |
-| Frontend build tooling | Vite | Local development and production bundling |
+| Frontend | Next.js (React + TypeScript) | Public website UI |
+| Frontend build tooling | Next.js | Local development and production bundling |
 | Styling | Tailwind CSS | Responsive styling and design tokens |
-| Routing | React Router | Client-side page routing if SPA routing is used |
-| Backend | ASP.NET Core Web API | Only required server-side endpoints |
-| Backend language | C# | Backend implementation |
-| API contract | OpenAPI | Document and inspect backend endpoints |
+| Routing | Next.js App Router | File-system based page routing |
+| Backend | Not required | No backend for the initial release |
+| Backend language | Not applicable | Not applicable |
+| API contract | Not applicable | Not applicable |
 | Testing — frontend | Vitest + React Testing Library | Component and behavior tests |
 | Browser testing | Playwright | Critical end-to-end flows |
-| Testing — backend | xUnit | API and backend tests |
+| Testing — backend | Not applicable | No backend tests for the initial release |
 | Code quality | ESLint + Prettier | Frontend linting and formatting |
 | CI | GitHub Actions | Build and test validation |
 | Source control | GitHub | Private monorepo |
@@ -26,56 +26,45 @@ Use currently supported stable releases at implementation time. Pin SDK and pack
 
 ## 2. Frontend
 
-### React + TypeScript
+### Next.js + React + TypeScript
 
-Use React for reusable UI composition and TypeScript for type-safe page and product content models.
+Use Next.js with the App Router for reusable UI composition and TypeScript for type-safe page and product content models.
 
 Guidelines:
 
 - Enable TypeScript strict mode.
+- Use Next.js App Router for file-system based routing.
+- Prefer static rendering (SSG) for public pages.
 - Keep page-level composition separate from reusable components.
 - Avoid putting all application behavior into one large component.
 - Keep product content separate from presentation.
 - Prefer semantic HTML and accessible controls.
 
-### Vite
+### Next.js Build Tooling
 
-Use Vite for fast local development and production builds. Keep environment-specific configuration explicit.
+Use Next.js for local development and production builds. Keep environment-specific configuration explicit.
 
 ### Tailwind CSS
 
 Use Tailwind CSS for styling. Define a small set of design tokens for colors, typography, spacing, radii, and layout widths. Avoid introducing a second styling system unless a concrete need appears.
 
-### Routing and rendering
+### Rendering Strategy
 
-React Router is suitable if the first implementation is a client-rendered SPA. However, public corporate websites benefit from server-rendered or pre-rendered HTML for SEO and initial loading.
+Prefer Static Site Generation (SSG) for all public pages. Public corporate websites benefit from pre-rendered HTML for SEO and initial loading. Use server-side rendering only when a concrete requirement justifies it.
 
-Before implementation, make one practical rendering choice:
-
-- Prefer a React framework with SSR/SSG if SEO, crawlability, and content-driven pages are primary requirements.
-- Use Vite + React Router if the team explicitly chooses a client-rendered SPA and accepts the associated SEO trade-offs or adds a pre-rendering strategy.
-
-Do not combine multiple routing/rendering frameworks. Select one approach and keep it consistent.
+Do not combine multiple routing/rendering frameworks. Use Next.js App Router consistently.
 
 ## 3. Backend
 
-Use ASP.NET Core Web API for server-side capabilities that the browser should not perform directly, such as a contact submission workflow.
+No backend is required for the initial public website. The frontend is deployable as a static website. Introduce server-side capabilities only when a concrete requirement (such as a contact form submission endpoint) justifies them.
 
-Guidelines:
-
-- Keep the backend minimal.
-- Separate API contracts from internal implementation.
-- Validate all incoming data server-side.
-- Keep secrets in environment configuration or a secret manager.
-- Add structured logging and a health endpoint.
-- Use dependency injection built into ASP.NET Core.
-- Do not introduce CQRS, message brokers, distributed caches, or a database without a current requirement.
+Do not introduce an ASP.NET Core backend, CQRS, message brokers, distributed caches, or a database without a current requirement.
 
 ## 4. Database
 
-A database is **not required by default** for the initial public website.
+A database is **not required** for the initial public website.
 
-Product catalog content can initially live as typed content files in the frontend repository. Add PostgreSQL only when a concrete server-side feature requires persistent data, such as managed content, submissions, or future account functionality.
+Product catalog content can initially live as typed content files in the frontend repository. Do not add a database unless a concrete server-side feature requires persistent data.
 
 Do not add Entity Framework Core or database migrations to the first skeleton unless the implementation scope actually needs persistence.
 
@@ -86,8 +75,7 @@ Use a monorepo:
 ```text
 BitWrite-Website/
 ├── src/
-│   ├── frontend/
-│   └── backend/
+│   └── frontend/
 ├── tests/
 ├── docs/
 ├── scripts/
@@ -95,21 +83,16 @@ BitWrite-Website/
     └── workflows/
 ```
 
-Start with a straightforward frontend application and a small API project. A modular monolith can be adopted if backend business capabilities grow, but do not create multiple modules or projects without a real boundary and use case.
+Start with a straightforward frontend application. Do not create placeholder projects or folders that have no implementation purpose.
 
 ## 6. API and Local Development
 
-- Use HTTPS for local backend development where practical.
-- Configure frontend API base URL through environment variables.
-- Configure CORS for known local and production origins; do not use unrestricted production CORS.
-- Publish an OpenAPI document for the API.
-- Provide simple root-level commands or scripts for starting the frontend and backend.
+No backend API exists for the initial release. Configure frontend development commands through Next.js. Do not configure CORS or API base URLs unless a backend is introduced.
 
 ## 7. Quality and Automation
 
 - Frontend lint and type-check must run in CI.
 - Frontend production build must run in CI.
-- Backend build and tests must run in CI.
 - Add Playwright tests for the most important user journeys once the pages exist.
 - Keep dependency updates controlled and reviewable.
 
@@ -119,17 +102,16 @@ The hosting provider and deployment topology are not fixed by this document.
 
 The deployment must support:
 
-- Static frontend hosting or a frontend application host appropriate to the selected rendering strategy
-- ASP.NET Core hosting only if the backend is required
+- Static frontend hosting appropriate to SSG rendering
 - HTTPS
 - Environment-specific configuration
-- Health monitoring for the backend
 - A repeatable build and deployment pipeline
 
 ## 9. Explicitly Deferred Technologies
 
 Do not add these to the initial implementation without a demonstrated requirement:
 
+- ASP.NET Core backend
 - PostgreSQL
 - Redis
 - Message broker

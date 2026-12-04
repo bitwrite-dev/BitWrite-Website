@@ -36,20 +36,17 @@
 
 ### Objectives
 
-- Create the React + TypeScript frontend.
-- Create the ASP.NET Core backend API only for required server-side endpoints.
+- Create the Next.js frontend application with App Router, TypeScript, and Tailwind CSS.
+- Configure static rendering (SSG) for public pages.
 - Configure local development commands.
-- Configure frontend-to-backend development communication if needed.
-- Add a health endpoint.
 - Add basic build validation.
 
 ### Exit criteria
 
 - Frontend starts locally.
-- Backend starts locally.
-- Both projects build successfully.
-- Health endpoint returns a successful response.
-- CORS and environment configuration are explicit rather than permissive defaults.
+- Frontend builds successfully.
+- Production build succeeds.
+- Static rendering is configured for public pages.
 
 ## Phase 2 — Visual Foundation
 
